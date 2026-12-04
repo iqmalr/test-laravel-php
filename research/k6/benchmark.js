@@ -1,10 +1,11 @@
-// PHASE: smoke | warmup | steady | ramp | spike. MAX_RPS only used by ramp/spike.
+// PHASE: smoke | warmup | steady | ramp | spike. MAX_RPS only used by ramp/spike.  RATE (default 50) sets warmup/steady req per second.
 import http from 'k6/http';
 import { check } from 'k6';
 
 const BASE = __ENV.BASE_URL || 'http://localhost:8000';
 const PHASE = __ENV.PHASE || 'smoke';
 const MAX_RPS = Number(__ENV.MAX_RPS || 500);
+const RATE = Number(__ENV.RATE || 50);
 const EMAIL = __ENV.EMAIL || 'admin@example.com';
 const PASSWORD = __ENV.PASSWORD || 'password';
 
@@ -20,8 +21,8 @@ const ramping = (stages) => ({
 
 const PHASES = {
   smoke: arrival(5, '15s'),
-  warmup: arrival(50, '30s'),
-  steady: arrival(50, '5m'),
+  warmup: arrival(RATE, '30s'),
+  steady: arrival(RATE, '5m'),
   ramp: ramping([{ target: MAX_RPS, duration: '20m' }]),
   spike: ramping([
     { target: 50, duration: '10s' },
