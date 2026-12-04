@@ -1,0 +1,458 @@
+{
+  "info": {
+    "name": "Laravel Benchmark (PHP / Go / Rust)",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "auth": {
+    "type": "bearer",
+    "bearer": [
+      {
+        "key": "token",
+        "value": "{{token}}",
+        "type": "string"
+      }
+    ]
+  },
+  "variable": [
+    {
+      "key": "base_url",
+      "value": "http://localhost:8000"
+    },
+    {
+      "key": "email",
+      "value": "admin@example.com"
+    },
+    {
+      "key": "password",
+      "value": "password"
+    },
+    {
+      "key": "token",
+      "value": ""
+    },
+    {
+      "key": "per_page",
+      "value": "20"
+    }
+  ],
+  "item": [
+    {
+      "name": "POST login (jalankan dulu)",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('200', () => pm.response.to.have.status(200));",
+              "pm.collectionVariables.set('token', pm.response.json().token);"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "POST",
+        "auth": {
+          "type": "noauth"
+        },
+        "header": [
+          {
+            "key": "Accept",
+            "value": "application/json"
+          },
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"email\": \"{{email}}\",\n  \"password\": \"{{password}}\"\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        },
+        "url": {
+          "raw": "{{base_url}}/api/login",
+          "host": [
+            "{{base_url}}"
+          ],
+          "path": [
+            "api",
+            "login"
+          ]
+        }
+      }
+    },
+    {
+      "name": "GET products",
+      "request": {
+        "method": "GET",
+        "header": [
+          {
+            "key": "Accept",
+            "value": "application/json"
+          }
+        ],
+        "url": {
+          "raw": "{{base_url}}/api/products?per_page={{per_page}}",
+          "host": [
+            "{{base_url}}"
+          ],
+          "path": [
+            "api",
+            "products"
+          ],
+          "query": [
+            {
+              "key": "per_page",
+              "value": "{{per_page}}"
+            }
+          ]
+        }
+      }
+    },
+    {
+      "name": "GET products (next page, isi cursor)",
+      "request": {
+        "method": "GET",
+        "header": [
+          {
+            "key": "Accept",
+            "value": "application/json"
+          }
+        ],
+        "url": {
+          "raw": "{{base_url}}/api/products?per_page={{per_page}}&cursor=PASTE_NEXT_CURSOR",
+          "host": [
+            "{{base_url}}"
+          ],
+          "path": [
+            "api",
+            "products"
+          ],
+          "query": [
+            {
+              "key": "per_page",
+              "value": "{{per_page}}"
+            },
+            {
+              "key": "cursor",
+              "value": "PASTE_NEXT_CURSOR"
+            }
+          ]
+        }
+      }
+    },
+    {
+      "name": "GET products - per_page invalid (422)",
+      "request": {
+        "method": "GET",
+        "header": [
+          {
+            "key": "Accept",
+            "value": "application/json"
+          }
+        ],
+        "url": {
+          "raw": "{{base_url}}/api/products?per_page=500",
+          "host": [
+            "{{base_url}}"
+          ],
+          "path": [
+            "api",
+            "products"
+          ],
+          "query": [
+            {
+              "key": "per_page",
+              "value": "500"
+            }
+          ]
+        }
+      }
+    },
+    {
+      "name": "GET products - tanpa token (401)",
+      "request": {
+        "method": "GET",
+        "header": [
+          {
+            "key": "Accept",
+            "value": "application/json"
+          }
+        ],
+        "auth": {
+          "type": "noauth"
+        },
+        "url": {
+          "raw": "{{base_url}}/api/products",
+          "host": [
+            "{{base_url}}"
+          ],
+          "path": [
+            "api",
+            "products"
+          ],
+          "query": []
+        }
+      }
+    },
+    {
+      "name": "GET sales-summary (1 minggu)",
+      "request": {
+        "method": "GET",
+        "header": [
+          {
+            "key": "Accept",
+            "value": "application/json"
+          }
+        ],
+        "url": {
+          "raw": "{{base_url}}/api/reports/sales-summary?date_from=2026-03-01&date_to=2026-03-07&category_ids[]=1&category_ids[]=2&category_ids[]=3&region_ids[]=1&region_ids[]=2&region_ids[]=3&region_ids[]=4",
+          "host": [
+            "{{base_url}}"
+          ],
+          "path": [
+            "api",
+            "reports",
+            "sales-summary"
+          ],
+          "query": [
+            {
+              "key": "date_from",
+              "value": "2026-03-01"
+            },
+            {
+              "key": "date_to",
+              "value": "2026-03-07"
+            },
+            {
+              "key": "category_ids[]",
+              "value": "1"
+            },
+            {
+              "key": "category_ids[]",
+              "value": "2"
+            },
+            {
+              "key": "category_ids[]",
+              "value": "3"
+            },
+            {
+              "key": "region_ids[]",
+              "value": "1"
+            },
+            {
+              "key": "region_ids[]",
+              "value": "2"
+            },
+            {
+              "key": "region_ids[]",
+              "value": "3"
+            },
+            {
+              "key": "region_ids[]",
+              "value": "4"
+            }
+          ]
+        }
+      }
+    },
+    {
+      "name": "GET sales-summary (1 bulan)",
+      "request": {
+        "method": "GET",
+        "header": [
+          {
+            "key": "Accept",
+            "value": "application/json"
+          }
+        ],
+        "url": {
+          "raw": "{{base_url}}/api/reports/sales-summary?date_from=2026-03-01&date_to=2026-03-31&category_ids[]=1&category_ids[]=2&category_ids[]=3&category_ids[]=4&category_ids[]=5&category_ids[]=6&category_ids[]=7&category_ids[]=8&category_ids[]=9&category_ids[]=10&region_ids[]=1&region_ids[]=2&region_ids[]=3&region_ids[]=4&region_ids[]=5&region_ids[]=6&region_ids[]=7&region_ids[]=8",
+          "host": [
+            "{{base_url}}"
+          ],
+          "path": [
+            "api",
+            "reports",
+            "sales-summary"
+          ],
+          "query": [
+            {
+              "key": "date_from",
+              "value": "2026-03-01"
+            },
+            {
+              "key": "date_to",
+              "value": "2026-03-31"
+            },
+            {
+              "key": "category_ids[]",
+              "value": "1"
+            },
+            {
+              "key": "category_ids[]",
+              "value": "2"
+            },
+            {
+              "key": "category_ids[]",
+              "value": "3"
+            },
+            {
+              "key": "category_ids[]",
+              "value": "4"
+            },
+            {
+              "key": "category_ids[]",
+              "value": "5"
+            },
+            {
+              "key": "category_ids[]",
+              "value": "6"
+            },
+            {
+              "key": "category_ids[]",
+              "value": "7"
+            },
+            {
+              "key": "category_ids[]",
+              "value": "8"
+            },
+            {
+              "key": "category_ids[]",
+              "value": "9"
+            },
+            {
+              "key": "category_ids[]",
+              "value": "10"
+            },
+            {
+              "key": "region_ids[]",
+              "value": "1"
+            },
+            {
+              "key": "region_ids[]",
+              "value": "2"
+            },
+            {
+              "key": "region_ids[]",
+              "value": "3"
+            },
+            {
+              "key": "region_ids[]",
+              "value": "4"
+            },
+            {
+              "key": "region_ids[]",
+              "value": "5"
+            },
+            {
+              "key": "region_ids[]",
+              "value": "6"
+            },
+            {
+              "key": "region_ids[]",
+              "value": "7"
+            },
+            {
+              "key": "region_ids[]",
+              "value": "8"
+            }
+          ]
+        }
+      }
+    },
+    {
+      "name": "GET sales-summary - tanpa param (422)",
+      "request": {
+        "method": "GET",
+        "header": [
+          {
+            "key": "Accept",
+            "value": "application/json"
+          }
+        ],
+        "url": {
+          "raw": "{{base_url}}/api/reports/sales-summary",
+          "host": [
+            "{{base_url}}"
+          ],
+          "path": [
+            "api",
+            "reports",
+            "sales-summary"
+          ],
+          "query": []
+        }
+      }
+    },
+    {
+      "name": "GET sales-summary - tanpa token (401)",
+      "request": {
+        "method": "GET",
+        "header": [
+          {
+            "key": "Accept",
+            "value": "application/json"
+          }
+        ],
+        "url": {
+          "raw": "{{base_url}}/api/reports/sales-summary?date_from=2026-03-01&date_to=2026-03-07&category_ids[]=1&category_ids[]=2&category_ids[]=3&region_ids[]=1&region_ids[]=2&region_ids[]=3&region_ids[]=4",
+          "host": [
+            "{{base_url}}"
+          ],
+          "path": [
+            "api",
+            "reports",
+            "sales-summary"
+          ],
+          "query": [
+            {
+              "key": "date_from",
+              "value": "2026-03-01"
+            },
+            {
+              "key": "date_to",
+              "value": "2026-03-07"
+            },
+            {
+              "key": "category_ids[]",
+              "value": "1"
+            },
+            {
+              "key": "category_ids[]",
+              "value": "2"
+            },
+            {
+              "key": "category_ids[]",
+              "value": "3"
+            },
+            {
+              "key": "region_ids[]",
+              "value": "1"
+            },
+            {
+              "key": "region_ids[]",
+              "value": "2"
+            },
+            {
+              "key": "region_ids[]",
+              "value": "3"
+            },
+            {
+              "key": "region_ids[]",
+              "value": "4"
+            }
+          ]
+        },
+        "auth": {
+          "type": "noauth"
+        }
+      }
+    }
+  ]
+}
